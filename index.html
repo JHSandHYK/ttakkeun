@@ -178,8 +178,6 @@ table.sales tfoot td{border:0;font:17px var(--sign);color:var(--green);padding-t
 .receipt{background:#fff;padding:12px 14px 16px;font-size:14px;line-height:1.75;box-shadow:0 2px 6px -2px rgba(0,0,0,.18);
   -webkit-mask:radial-gradient(circle 6px at 50% 100%,#0000 98%,#000) 0 0/14px 100% repeat-x;mask:radial-gradient(circle 6px at 50% 100%,#0000 98%,#000) 0 0/14px 100%}
 .receipt b{font:16px var(--sign);color:var(--red-d);display:block;border-bottom:1px dashed var(--kraft-d);margin-bottom:4px}
-.append{margin-top:4px}
-.append textarea{min-height:140px}
 .foot{text-align:center;color:var(--mute);font-size:12px}
 
 #toast{position:fixed;left:50%;bottom:calc(20px + env(safe-area-inset-bottom,0px));transform:translate(-50%,20px);opacity:0;pointer-events:none;background:var(--ink);color:#fff;font:15px var(--sign);padding:8px 16px;border-radius:999px;transition:.25s;z-index:20;max-width:90vw;text-align:center}
@@ -532,7 +530,7 @@ function renderNew(modeHint){
       </div>
       <ul class="tips">
         <li>결과 앞뒤에 롤플 문장이나 설명이 붙어 있어도 괜찮아요. [가게], [1일차] 같은 칸만 찾아서 읽어요.</li>
-        <li>칸 하나가 비어 있어도 장부는 펼 수 있어요. 나중에 장부 아래 <b>이어 붙이기</b>로 채우면 돼요.</li>
+        <li>칸 하나가 비어 있어도 장부는 펼 수 있어요. 빈 칸은 장부에서 빠진 채로 묶여요.</li>
       </ul>
     </section>`;
 
@@ -676,28 +674,13 @@ function renderBook(id){
       <h2>기억나는 일</h2>
       <div class="mems">${b.mem.filter(m => m.t).map(m => `<div class="receipt"><b>${m.n ? m.n + '일차' : '그 주'}</b>${esc(m.t)}</div>`).join('')}</div>
     </section>` : '';
-  const append = rec.sample ? '' : `
-    <section class="card append">
-      <h2>이어 붙이기</h2>
-      <p class="lead">나눠서 뽑았다면 4~7일차나 결산을 여기에 차례로 붙여 넣으세요.</p>
-      <textarea id="more" placeholder="[4일차]&#10;날씨: …" aria-label="이어 붙일 장부"></textarea>
-      <div style="margin-top:10px"><button class="btn red" id="addmore">장부에 붙이기</button></div>
-    </section>`;
-  const missing = !c.per.length ? `<div class="empty card">날짜 칸을 아직 못 찾았어요. 아래 <b>이어 붙이기</b>에 장부를 붙여 넣어 보세요.</div>` : '';
+  const missing = !c.per.length ? `<div class="empty card">날짜 칸을 못 찾았어요. <a href="#new">+ 새 장부</a>에서 결과를 다시 붙여 넣어 보세요.</div>` : '';
 
-  $('#view').innerHTML = cover + nav + missing + pages + sum + mems + append;
+  $('#view').innerHTML = cover + nav + missing + pages + sum + mems;
 
   document.querySelectorAll('[data-jump]').forEach(bt => bt.onclick = () => document.getElementById(bt.dataset.jump)?.scrollIntoView({ block:'start' }));
   const warm = $('[data-warmall]');
   if (warm) warm.onclick = () => { document.querySelectorAll('.secret').forEach(revealAll); toast('핫팩을 전부 돌렸어요.'); };
-  const add = $('#addmore');
-  if (add) add.onclick = () => {
-    const more = $('#more').value.trim();
-    if (!more){ toast('붙일 내용이 없어요.'); return; }
-    const list = loadAll(), r = list.find(x => x.id === rec.id);
-    if (!r) return;
-    r.raw += '\n\n' + more; saveAll(list); renderBook(rec.id); toast('장부에 이어 붙였어요.');
-  };
 }
 
 /* ================= 핫팩 문지르기 ================= */
